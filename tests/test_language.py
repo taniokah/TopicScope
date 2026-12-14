@@ -33,6 +33,8 @@ def widget_double():
             self.value=(opts[0][1] if isinstance(opts[0],tuple) else opts[0]) if opts else None
         def observe(self,fn,names='value'): self._observers.append(fn)
         def on_click(self,fn): self._click=fn
+        def click(self):
+            if not self.disabled: self._click(self)
         def set_title(self,index,title): self._titles[index]=title
         def __enter__(self): return self
         def __exit__(self,*args): pass
@@ -76,7 +78,7 @@ class LanguageTests(unittest.TestCase):
         self.assertIn('LDA学習',x['topic_label'].value)
         self.assertIn('キーワードカバレッジ',x['comparison'].value)
         self.assertIn('Unchanged &lt;English&gt; summary',x['summary_body'].value)
-        self.assertEqual(x['summary_select'].value,'Topic-Based')
+        self.assertEqual(x['summary_view']['method'],'Topic-Based')
         self.assertEqual(x['method'].value,'Topic-Driven RAG')
         self.assertEqual(x['fmt'].value,'JSONL (article or text)')
         self.assertEqual(x['dataset'].value,20)
@@ -86,7 +88,41 @@ class LanguageTests(unittest.TestCase):
         self.assertIn('LDA training',x['topic_label'].value)
         self.assertIn('Keyword coverage',x['comparison'].value)
         self.assertEqual(x['method'].value,'Topic-Driven RAG')
-        self.assertEqual(x['summary_select'].value,'Topic-Based')
+        self.assertEqual(x['summary_view']['method'],'Topic-Based')
         self.assertEqual(bytes(x['topic_image'].value),b'fake-png')
+
+    def test_summary_buttons_select_distinct_results(self):
+        x=self.ns
+        x['lang'].value='en'
+        x['dataset'].value=20; x['do_load_dataset'](None)
+        x['state']['top']=[{'library':1.0}]
+        x['topic_image'].value=b'unchanged-png'
+        expected={m:f'Unique summary {i} <safe>' for i,m in enumerate(x['METHODS'])}
+        for m,summary in expected.items():
+            x['state']['results'][m]={'summary':summary,'online_seconds':1.,'topic_setup_seconds':2.,'index_setup_seconds':0.,'keyword_coverage':.5,'llm_calls':1,'words':4,'source_documents':0,'article_selections':0,'attempts':1,'input_tokens':2,'output_tokens':3}
+        x['refresh_results'](preferred='Hierarchical')
+        results=x['state']['results']; controls=dict(x['summary_buttons'])
+        # Click through all methods in both languages and check exact escaped text.
+        from html import escape
+        for language in ('en','ja','en'):
+            x['lang'].value=language
+            for m in reversed(x['METHODS']):
+                x['summary_buttons'][m].click()
+                self.assertEqual(x['summary_view']['method'],m)
+                self.assertIn(escape(expected[m]),x['summary_body'].value)
+                for other in x['METHODS']:
+                    if other!=m: self.assertNotIn(escape(expected[other]),x['summary_body'].value)
+                self.assertEqual(x['summary_buttons'][m].button_style,'primary')
+                self.assertIs(x['summary_buttons'][m],controls[m])
+            self.assertIs(x['state']['results'],results)
+            self.assertEqual(bytes(x['topic_image'].value),b'unchanged-png')
+        # Refresh comparison table without changing selected method.
+        x['refresh_results']()
+        self.assertEqual(x['summary_view']['method'],x['METHODS'][0])
+        self.assertIn(escape(expected[x['METHODS'][0]]),x['summary_body'].value)
+        x['clear_results']()
+        self.assertIsNone(x['summary_view']['method'])
+        self.assertTrue(all(b.disabled for b in x['summary_buttons'].values()))
+        self.assertNotIn('Unique summary',x['summary_body'].value)
 
 if __name__=='__main__': unittest.main()
