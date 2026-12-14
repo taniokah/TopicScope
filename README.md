@@ -22,6 +22,8 @@ The notebook supports LDA topic visualization with word clouds, four summarizati
 6. Select a summarization method, or **All four methods**, and click **Run summary**. The word clouds remain visible; the comparison table updates as each method finishes. Select a completed method in **View summary** to read its full output.
 7. Click **Export JSON** to download the results.
 
+**Interface language.** English (EN) is the default. Use the Language control above the demo to select 日本語 (JA) or switch back. The controls, dataset explanations, progress messages and comparison tables change language without resetting the collection, fitted topics, word clouds or generated results. Source documents, word-cloud keywords, English summaries, prompts, JSON keys and technical logs remain unchanged. Notebook setup cells are in English.
+
 During **Fit topics**, progress reports completed documents, TF-IDF vectorization, actual LDA iterations, and word-cloud rendering. Summarization reports embedding, retrieval, and generation stages. Changing **Top r** keeps the fitted topics; changing **Topics K** or loading a new collection requires fitting again.
 
 Google Drive is not required. Dependencies, tokenizers, and model weights are downloaded during setup. Model weights are cached in the Colab runtime and must be downloaded again when the runtime is replaced.
@@ -130,7 +132,7 @@ The interactive notebook does not include the full benchmark harness, reference 
 CPU unit tests use a mock inference backend to check the summarization pipeline. They do not validate GPU inference or summary quality.
 
 ```bash
-python -m pip install numpy scikit-learn pandas
+python -m pip install numpy scikit-learn pandas ipython ipywidgets matplotlib wordcloud
 python -m unittest discover -s tests -v
 ```
 

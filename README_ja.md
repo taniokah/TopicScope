@@ -22,6 +22,8 @@ LDAによるトピック抽出、Word Cloudによる可視化、4種類の要約
 6. 要約手法または **All four methods** を選択し、**Run summary** をクリックします。
 7. **Export JSON** で結果をダウンロードします。
 
+**表示言語：** Notebookと実行画面の既定言語は英語（EN）です。画面上部の Language で日本語（JA）に切り替えられます。操作ボタン・出典説明・進捗・比較表を日本語化しますが、文書集合・抽出済みトピック・Word Cloud・生成結果は保持します。英文原文、Word Cloudの単語、要約本文、プロンプト、JSONのキー、技術ログは変更しません。セットアップセルは英語です。
+
 Google Driveは不要です。初回セットアップ時に依存ライブラリ、トークナイザー、モデルを取得します。モデルはColabランタイム内に保存され、ランタイムが新しくなると再取得が必要です。
 
 **進捗表示と結果の確認：** Fit topicsでは前処理済み文書数、TF-IDF、LDAの実際の反復回数、Word Cloud描画の進捗を表示します。要約実行後もWord Cloudを保持し、4手法の比較表を順次更新します。View summaryで全文を切り替えられます。Top rの変更ではトピックを保持し、Topics Kの変更・新規文書の読み込み時には再学習が必要です。
@@ -130,7 +132,7 @@ Hiroki Tanioka. *A Feasibility Study of Topic-Guided Local LLM Summarization for
 CPU単体テストでは模擬推論を使用して要約処理を検証します。GPU推論や要約品質の検証ではありません。
 
 ```bash
-python -m pip install numpy scikit-learn pandas
+python -m pip install numpy scikit-learn pandas ipython ipywidgets matplotlib wordcloud
 python -m unittest discover -s tests -v
 ```
 
