@@ -56,6 +56,18 @@ class LanguageTests(unittest.TestCase):
         if importlib.util.find_spec('ipywidgets') is None: modules['ipywidgets']=widget_double()
         with patch.dict(sys.modules,modules), patch('IPython.display.display'), redirect_stdout(StringIO()):
             exec(compile(''.join(nb['cells'][4]['source']),'<ui>','exec'),cls.ns)
+    def test_summary_precedes_comparison_in_both_languages(self):
+        x=self.ns
+        children=x['app'].children
+        for lang, titles in [('en', ('3. Summarization','4. Summary','5. Four-method comparison')), ('ja', ('3. 要約生成','4. 要約全文','5. 4手法の比較'))]:
+            x['lang'].value=lang
+            for panel, title in zip(children[5:8], titles):
+                self.assertIn(title, panel.children[0].value)
+            self.assertIs(children[6].children[-1],x['summary_body'])
+            self.assertIs(children[7].children[1],x['comparison'])
+            self.assertIs(children[7].children[-1],x['workload'])
+        x['lang'].value='en'
+
     def test_english_default(self):
         x=self.ns
         self.assertEqual(x['lang'].value,'en')

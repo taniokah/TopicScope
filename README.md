@@ -19,7 +19,7 @@ The notebook supports LDA topic visualization with word clouds, four summarizati
 3. Select the `light` profile in the first code cell and run all cells in order.
 4. Choose **CNN/DailyMail — 1,000 articles (Standard)** (preselected) and click **Load dataset**. You can also select 100, 5,000, all 11,490 articles, the synthetic smoke test, or upload your own documents.
 5. Set **Topics K** and **Top r**, then click **Fit topics** to visualize the topics.
-6. Select a summarization method, or **All four methods**, and click **Run summary**. The word clouds remain visible; the comparison table updates as each method finishes. Click a completed method’s button in **Summary** to read its full output. The selected method is highlighted and named above the summary.
+6. Select a summarization method, or **All four methods**, and click **Run summary**. The word clouds remain visible. In **4. Summary**, directly below **3. Summarization**, click a completed method’s button to read its full output. The selected method is highlighted and named above the summary. **5. Four-method comparison**, including the generation workload table, updates as each method finishes.
 7. Click **Export JSON** to download the results.
 
 **Interface language.** English (EN) is the default. Use the Language control above the demo to select 日本語 (JA) or switch back. The controls, dataset explanations, progress messages and comparison tables change language without resetting the collection, fitted topics, word clouds or generated results. Source documents, word-cloud keywords, English summaries, prompts, JSON keys and technical logs remain unchanged. Notebook setup cells are in English.
